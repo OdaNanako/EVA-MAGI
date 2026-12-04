@@ -1,0 +1,12 @@
+# 保证 shell 脚本与工程文件在 macOS runner 上保持 LF，避免 bash 解析失败
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.gif binary
+*.ico binary
+*.ttf binary
+*.otf binary
+*.woff2 binary
+*.zip binary
+*.exe binary
+*.blockmap binary
