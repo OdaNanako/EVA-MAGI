@@ -28,6 +28,10 @@ jobs:
       - name: Install XcodeGen
         run: brew install xcodegen
 
+      - name: Diagnose XcodeGen spec decoding
+        working-directory: ios
+        run: bash scripts/diagnose-spec.sh
+
       - name: Generate Xcode project
         working-directory: ios
         run: bash scripts/try-generate.sh
