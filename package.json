@@ -1,0 +1,59 @@
+{
+  "name": "magi-decision-system",
+  "version": "1.0.0",
+  "private": true,
+  "description": "EVA MAGI 风格三贤人决策系统桌面应用",
+  "author": "MAGI System",
+  "main": "main.js",
+  "scripts": {
+    "start": "node scripts/launch.js",
+    "test": "node --test src/engine.test.js src/ai-engine.test.js",
+    "dist": "electron-builder --win --x64",
+    "dist:dir": "electron-builder --win --x64 --dir"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.magi.decisionsystem",
+    "productName": "MAGI",
+    "copyright": "EVA visual language adapted from EVA-Magi-AI-Github_Pages (SEELE0, AGPL-3.0-or-later)",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**/*",
+      "package.json",
+      "!**/*.test.js"
+    ],
+    "asarUnpack": [
+      "src/renderer/assets/app-icon.ico"
+    ],
+    "win": {
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] },
+        { "target": "zip", "arch": ["x64"] }
+      ],
+      "icon": "src/renderer/assets/app-icon.ico",
+      "artifactName": "MAGI-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "MAGI",
+      "installerLanguages": ["zh_CN"],
+      "deleteAppDataOnUninstall": false
+    },
+    "portable": {
+      "artifactName": "MAGI-${version}-portable.${ext}"
+    }
+  }
+}

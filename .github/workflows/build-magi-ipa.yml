@@ -1,0 +1,53 @@
+name: Build MAGI unsigned IPA
+
+# 把 MAGI-System 目录作为仓库根目录推送即可触发。
+# 产物是未签名 IPA，可在本地用你的证书签名后安装。
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+    paths:
+      - 'ios/**'
+      - '.github/workflows/build-magi-ipa.yml'
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: ios
+        run: xcodegen generate --spec project.yml
+
+      - name: Build unsigned iOS app
+        working-directory: ios
+        run: |
+          xcodebuild \
+            -project MAGI.xcodeproj \
+            -scheme MAGI \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            -derivedDataPath build/derived \
+            build
+
+      - name: Pack IPA
+        working-directory: ios
+        run: |
+          mkdir -p build/ipa/Payload
+          cp -R build/derived/Build/Products/Release-iphoneos/MAGI.app build/ipa/Payload/
+          cd build/ipa && zip -qry ../MAGI-unsigned.ipa Payload
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: MAGI-unsigned-IPA
+          path: ios/build/MAGI-unsigned.ipa
+          if-no-files-found: error

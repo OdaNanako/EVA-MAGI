@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#020303">
+  <title>MAGI SYSTEM // DIRECT LINK</title>
+  <link rel="icon" type="image/png" href="assets/app-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="boot" class="boot">
+    <div class="boot-scanlines"></div>
+    <div class="boot-core">
+      <img class="boot-logo" src="assets/app-icon.png" alt="NERV">
+      <div class="boot-title glitch" data-text="MAGI SYSTEM">MAGI SYSTEM</div>
+      <div class="boot-subtitle">DIRECT LINK CONNECTION / マギシステム</div>
+      <div class="boot-log" id="bootLog"></div>
+      <div class="boot-progress"><span id="bootProgress"></span></div>
+      <button id="bootEnter" class="boot-enter" disabled>システム待機中…</button>
+      <div class="boot-foot">NERV · THIRD BRANCH · DECISION SUPPORT TERMINAL</div>
+    </div>
+  </div>
+
+  <div id="app" class="app hidden">
+    <header class="titlebar">
+      <div class="titlebar-left">
+        <span class="tb-mark">◈</span>
+        <span class="tb-title">MAGI SYSTEM</span>
+        <span class="tb-sep">//</span>
+        <span class="tb-sub">DIRECT LINK · THIRD BRANCH</span>
+      </div>
+      <div class="titlebar-right">
+        <span class="tb-clock" id="clock">--:--:--</span>
+        <button class="win-btn" data-win="minimize" title="最小化">─</button>
+        <button class="win-btn" data-win="maximize" title="最大化">□</button>
+        <button class="win-btn close" data-win="close" title="關閉">✕</button>
+      </div>
+    </header>
+
+    <div class="shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <img class="brand-mark" src="assets/app-icon.png" alt="NERV">
+          <div class="brand-name">NERV</div>
+          <div class="brand-sub">MAGI SYSTEM · 第三支部</div>
+        </div>
+        <nav class="nav">
+          <button class="nav-item active" data-view="council"><span class="nav-idx">01</span><span class="nav-label">决策議場</span><span class="nav-en">COUNCIL</span></button>
+          <button class="nav-item" data-view="archive"><span class="nav-idx">02</span><span class="nav-label">决策档案</span><span class="nav-en">ARCHIVE</span></button>
+          <button class="nav-item" data-view="settings"><span class="nav-idx">03</span><span class="nav-label">系統設定</span><span class="nav-en">CONFIG</span></button>
+        </nav>
+        <div class="side-status">
+          <div class="side-heading">SEAT STATUS / 席位状態</div>
+          <div class="seat" data-seat="MELCHIOR-1"><i></i><span>MELCHIOR-1</span><b>STANDBY</b></div>
+          <div class="seat" data-seat="BALTHASAR-2"><i></i><span>BALTHASAR-2</span><b>STANDBY</b></div>
+          <div class="seat" data-seat="CASPER-3"><i></i><span>CASPER-3</span><b>STANDBY</b></div>
+        </div>
+        <div class="side-foot">
+          <div class="lcl"><span>SYNC RATE</span><div class="lcl-bar"><span id="syncBar"></span></div><em id="syncText">98.4%</em></div>
+          <div class="side-note">議事輸出僅爲参照，不構成對現實結果的保證。</div>
+        </div>
+      </aside>
+
+      <main class="content">
+        <section id="view-council" class="view active">
+          <div class="stepper">
+            <div class="step active" data-step="input"><b>01</b><span>議題錄入</span></div>
+            <div class="step-line"></div>
+            <div class="step" data-step="deliberation"><b>02</b><span>三席議事</span></div>
+            <div class="step-line"></div>
+            <div class="step" data-step="verdict"><b>03</b><span>裁决輸出</span></div>
+          </div>
+
+          <div class="crt-shell">
+            <div class="screen-noise"></div>
+            <div class="scanlines"></div>
+
+            <div class="terminal-head">
+              <div class="terminal-header">
+                <div class="header-line header-line--small">DIRECT LINK CONNECTION : MAGI-01</div>
+                <div class="header-line header-line--access">ACCESS MODE : SUPERUSER</div>
+              </div>
+              <div class="motion-banner">
+                <div class="motion-rails"><span></span><span></span></div>
+                <div class="motion-text">
+                  <div class="motion-copy">RESULT OF THE DELIBERATION</div>
+                  <div class="motion-title" id="motionTitle">MOTION : —</div>
+                </div>
+              </div>
+              <div class="system-data">
+                <div><span>CODE:</span> 258</div><div><span>FILE:</span> MAGI.SYS</div>
+                <div><span>EXTENSION:</span> 4096</div><div><span>EX_MODE:</span> OFF</div>
+                <div><span>PRIORITY:</span> AAA</div>
+                <div class="system-data--link"><span>LAYER 3:</span> CONNECTION CONTROL<br><span>LAYER 2:</span> DATA LINK<br><span>LAYER 1:</span> LAPD / BASIC INTERFACE</div>
+              </div>
+            </div>
+
+            <div class="council-body">
+              <div class="stage-column">
+                <div id="stage-input" class="stage active">
+                  <div class="mode-switch" id="modeSwitch">
+                    <button data-mode="ai" class="active"><b>AI 三席議事</b><small>共用一个 API · 三套人格</small></button>
+                    <button data-mode="local"><b>本地啓發式</b><small>无需聯网</small></button>
+                  </div>
+                  <div id="aiNotice" class="ai-notice hidden"></div>
+
+                  <div class="panel">
+                    <div class="panel-head"><span>INPUT / 議題入力</span><span class="panel-tag">STEP 01</span></div>
+                    <div class="panel-body">
+                      <label class="field"><span class="field-label">議題 <em>QUESTION</em></span>
+                        <input id="question" type="text" maxlength="200" placeholder="例：是否接下創意園二次元活動的策劃主責？"></label>
+                      <label class="field"><span class="field-label">背景与約束 <em>CONTEXT / 可選</em></span>
+                        <textarea id="context" rows="3" maxlength="2000" placeholder="写下已知条件、時間窗口、不能退讓的底線……"></textarea></label>
+                      <label class="field"><span class="field-label">候選方案 <em>OPTIONS / 可選，每行一个</em></span>
+                        <textarea id="optionsText" rows="3" maxlength="2000" placeholder="留空則由 MAGI 提取；也可以自己写，例如：&#10;接下，同時談清邊界&#10;只接執行，不担主責&#10;婉拒，保留精力"></textarea></label>
+                    </div>
+                  </div>
+
+                  <div class="hazard-note"><span>⚠</span> 你只負責描述處境。候選方案与五維讀数由 MAGI 自行推導，无需手動評分。</div>
+                  <div class="action-row">
+                    <button id="loadExample" class="ghost-btn">載入示例</button>
+                    <button id="clearForm" class="ghost-btn">清空</button>
+                    <button id="startBtn" class="primary-btn"><span>啓動三席議事</span><small>INITIATE DELIBERATION</small></button>
+                  </div>
+                  <div id="formError" class="form-error hidden"></div>
+                </div>
+
+                <div id="stage-deliberation" class="stage">
+                  <div class="tribunal">
+                    <div class="advisor-card" data-seat="MELCHIOR-1">
+                      <div class="advisor-top"><span class="advisor-id">MELCHIOR-1</span><span class="advisor-role">科学家</span></div>
+                      <canvas class="brainwave" data-wave="MELCHIOR-1" width="320" height="54"></canvas>
+                      <div class="advisor-readout"><span class="readout-label">READOUT</span><b class="readout-score">--</b><span class="readout-stance">WAITING</span></div>
+                    </div>
+                    <div class="advisor-card" data-seat="BALTHASAR-2">
+                      <div class="advisor-top"><span class="advisor-id">BALTHASAR-2</span><span class="advisor-role">母親</span></div>
+                      <canvas class="brainwave" data-wave="BALTHASAR-2" width="320" height="54"></canvas>
+                      <div class="advisor-readout"><span class="readout-label">READOUT</span><b class="readout-score">--</b><span class="readout-stance">WAITING</span></div>
+                    </div>
+                    <div class="advisor-card" data-seat="CASPER-3">
+                      <div class="advisor-top"><span class="advisor-id">CASPER-3</span><span class="advisor-role">女人</span></div>
+                      <canvas class="brainwave" data-wave="CASPER-3" width="320" height="54"></canvas>
+                      <div class="advisor-readout"><span class="readout-label">READOUT</span><b class="readout-score">--</b><span class="readout-stance">WAITING</span></div>
+                    </div>
+                  </div>
+                  <div class="panel transcript-panel">
+                    <div class="panel-head"><span>DELIBERATION LOG / 議事記録</span><span class="panel-tag" id="logCount">0 / 6</span></div>
+                    <div class="transcript" id="transcript"></div>
+                  </div>
+                  <div class="vote-strip" id="voteStrip"></div>
+                  <div class="action-row"><button id="backToInput" class="ghost-btn">返回修改</button><button id="skipBtn" class="ghost-btn">跳過動画</button></div>
+                </div>
+
+                <div id="stage-verdict" class="stage">
+                  <div id="verdictCard" class="verdict-card"></div>
+                  <div class="action-row"><button id="againBtn" class="ghost-btn">再議一題</button><button id="archiveBtn" class="primary-btn"><span>存入决策档案</span><small>SAVE TO ARCHIVE</small></button></div>
+                </div>
+              </div>
+
+              <div class="network-column">
+                <svg id="magiNetwork" viewBox="0 0 720 960" preserveAspectRatio="xMidYMid meet" aria-label="MAGI 三席网絡">
+                  <defs>
+                    <filter id="green-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+                    <filter id="orange-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+                    <filter id="red-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+                    <filter id="amber-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+                  </defs>
+                  <g class="magi-network">
+                    <line class="magi-connector" x1="280" y1="570" x2="235" y2="625"/>
+                    <line class="magi-connector" x1="420" y1="570" x2="465" y2="625"/>
+                    <line class="magi-connector magi-connector--lower" x1="340" y1="730" x2="360" y2="730"/>
+                    <polygon class="magi-core" points="280,570 420,570 465,625 360,710 360,730 340,730 340,710 235,625"/>
+                    <polyline class="magi-outline" points="280,570 185,476 185,292 515,292 515,476 420,570"/>
+                    <polyline class="magi-outline" points="235,625 35,625 35,900 340,900 340,730"/>
+                    <polyline class="magi-outline" points="465,625 665,625 665,900 360,900 360,730"/>
+                    <text class="agent-name agent-name--balthasar" x="350" y="376" textLength="302" lengthAdjust="spacingAndGlyphs">BALTHASAR:2</text>
+                    <text class="agent-name agent-name--casper" x="181" y="864" textLength="268" lengthAdjust="spacingAndGlyphs">CASPER:3</text>
+                    <text class="agent-name agent-name--melchior" x="519" y="870" textLength="268" lengthAdjust="spacingAndGlyphs">MELCHIOR:1</text>
+                    <g data-vote-group="BALTHASAR-2"><rect class="vote-box is-pending" x="263" y="418" width="174" height="90"/><text class="vote-text is-pending" x="350" y="490" textLength="128" lengthAdjust="spacingAndGlyphs">待機</text></g>
+                    <g data-vote-group="CASPER-3"><rect class="vote-box is-pending" x="88" y="682" width="174" height="91"/><text class="vote-text is-pending" x="175" y="755" textLength="132" lengthAdjust="spacingAndGlyphs">待機</text></g>
+                    <g data-vote-group="MELCHIOR-1"><rect class="vote-box is-pending" x="438" y="692" width="174" height="91"/><text class="vote-text is-pending" x="525" y="765" textLength="132" lengthAdjust="spacingAndGlyphs">待機</text></g>
+                    <text class="magi-label" x="350" y="655" textLength="132" lengthAdjust="spacingAndGlyphs">MAGI</text>
+                  </g>
+                </svg>
+                <div class="network-caption" id="networkReadout">DIRECT LINK / STANDBY</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-archive" class="view">
+          <div class="crt-shell">
+            <div class="screen-noise"></div><div class="scanlines"></div>
+            <div class="view-head"><div><h1>决策档案 <span>Decision Archive</span></h1><p>已封存的議事記錄，可回看三席当時的讀数与保留意見。</p></div><div class="head-code" id="archiveCount">0 RECORDS</div></div>
+            <div class="archive-toolbar"><span class="hint">档案一經封存不再改写；復盤時請對照實際結果自行判定。</span><button id="exportAll" class="ghost-btn">導出全部 JSON</button></div>
+            <div id="archiveList" class="archive-list"></div>
+          </div>
+        </section>
+
+        <section id="view-settings" class="view">
+          <div class="crt-shell">
+            <div class="screen-noise"></div><div class="scanlines"></div>
+            <div class="view-head"><div><h1>系統設定 <span>System Config</span></h1><p>三席共用一个 API；人格分別独立。變更在下次議事時生效。</p></div><div class="head-code">CONFIG // SINGLE API</div></div>
+            <div class="panel">
+              <div class="panel-head"><span>SHARED API / 三席共用接口</span><span class="panel-tag">GEMINI · OPENAI 兼容</span></div>
+              <div class="panel-body">
+                <div class="api-highlight"><b>◆ GEMINI 接入入口</b><span>点下面的「Google Gemini」預設，填一个 API Key，三席即共用該模型；人格分別独立，无需爲每个席位單独配置。</span></div>
+                <label class="field"><span class="field-label">接入模式 <em>MODE</em></span>
+                  <select id="apiMode"><option value="local">本地啓發式 / 不調用 API</option><option value="ai">接入 AI（三席共用）</option></select></label>
+                <label class="field"><span class="field-label">接口協議 <em>PROTOCOL</em></span>
+                  <select id="apiProtocol">
+                    <option value="openai">OpenAI 兼容（/chat/completions）</option>
+                    <option value="gemini">Google Gemini 原生（:generateContent）</option>
+                  </select></label>
+                <div class="provider-presets" id="providerPresets"></div>
+                <div class="model-shortcuts hidden" id="geminiModelRow"><span class="ms-label">GEMINI 型号</span><div id="geminiModels"></div></div>
+                <label class="field"><span class="field-label">接口地址 BASE URL</span><input id="apiBaseUrl" placeholder="https://generativelanguage.googleapis.com/v1beta"></label>
+                <label class="field"><span class="field-label">模型 MODEL</span>
+                  <span class="model-row"><input id="apiModel" placeholder="gemini-3.5-flash"><button id="fetchModels" class="ghost-btn" type="button">拉取可用模型</button></span>
+                  <div class="model-list hidden" id="modelList"></div>
+                </label>
+                <label class="field"><span class="field-label">API KEY</span><input id="apiKey" type="password" autocomplete="off" placeholder="留空表示保持原密鑰"></label>
+                <p class="api-hint" id="apiHint">密鑰只保存在本机，界面不回顯完整内容。三席并行請求，任一席失敗会明確標注降級。</p>
+                <div class="api-actions"><button id="testApi" class="ghost-btn">測試連接</button><button id="saveApiConfig" class="primary-btn"><span>保存配置</span><small>SAVE</small></button><span id="apiStatus" class="sc-status"></span></div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><span>PERSONAS / 三席人格</span><span class="panel-tag">可編輯</span></div>
+              <div class="panel-body"><div id="personaConfigs" class="persona-configs"></div></div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><span>WEIGHT PRESET / 权重模板</span><span class="panel-tag">本地模式</span></div>
+              <div class="panel-body"><div id="presetList" class="preset-list"></div></div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><span>TERMINAL / 終端表現</span><span class="panel-tag">本地保存</span></div>
+              <div class="panel-body toggles">
+                <label class="toggle"><input type="checkbox" id="soundToggle"><span>交互音效</span><em>按鈕与議事節点提示音</em></label>
+                <label class="toggle"><input type="checkbox" id="motionToggle"><span>減弱動效</span><em>關閉掃描線与故障字效</em></label>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><span>REFERENCE / 三席判据</span><span class="panel-tag">固定模型</span></div>
+              <div class="panel-body"><div id="refGrid" class="ref-grid"></div></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="modal" class="modal hidden">
+    <div class="modal-backdrop" data-close="1"></div>
+    <div class="modal-box"><div class="modal-head"><span id="modalTitle">档案詳情</span><button id="modalClose" class="win-btn">✕</button></div><div id="modalBody" class="modal-body"></div></div>
+  </div>
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="engine.js"></script>
+  <script src="ai-browser.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
