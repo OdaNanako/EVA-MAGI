@@ -6,6 +6,12 @@
   <meta name="theme-color" content="#020303">
   <title>MAGI SYSTEM // DIRECT LINK</title>
   <link rel="icon" type="image/png" href="assets/app-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="MAGI">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -259,5 +265,13 @@
   <script src="engine.js"></script>
   <script src="ai-browser.js"></script>
   <script src="app.js"></script>
+  <script>
+    // PWA 离线壳：仅在 http(s) 下注册，file:// 与 Electron 桌面端跳过
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
+  </script>
 </body>
 </html>

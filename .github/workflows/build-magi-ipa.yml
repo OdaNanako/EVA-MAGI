@@ -11,6 +11,11 @@ name: Build MAGI IPA
 #   IOS_SIGN_IDENTITY     证书名称，例如 Apple Development: Zhang San (ABCDE12345)
 on:
   workflow_dispatch:
+    inputs:
+      runner:
+        description: 'Runner 标签。默认用 GitHub 托管的 macos-latest；若你的账户拿不到 macOS runner，可在 Mac 上注册自建 runner 后填 self-hosted。'
+        default: 'macos-latest'
+        required: false
   push:
     branches: [main, master]
     paths:
@@ -19,7 +24,7 @@ on:
 
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: ${{ inputs.runner || 'macos-latest' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -62,7 +67,7 @@ jobs:
   sign:
     needs: build
     if: ${{ secrets.IOS_CERT_P12_BASE64 != '' && secrets.IOS_PROFILE_BASE64 != '' }}
-    runs-on: macos-latest
+    runs-on: ${{ inputs.runner || 'macos-latest' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
