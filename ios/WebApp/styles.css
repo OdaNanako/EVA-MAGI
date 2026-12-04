@@ -17,14 +17,8 @@
 }
 @font-face {
   font-family: "MAGIMatisse";
-  src: url("assets/fonts/FOT-MatissePro-EB.otf") format("opentype");
+  src: url("assets/fonts/FOT-MatissePro-EB.woff2") format("woff2");
   font-weight: 100 900;
-  font-display: swap;
-}
-@font-face {
-  font-family: "MAGISerif";
-  src: local("Songti SC"), local("Noto Serif CJK SC"), local("Source Han Serif SC"), local("serif");
-  font-weight: 500;
   font-display: swap;
 }
 
@@ -45,8 +39,8 @@
   --line-soft: rgba(247, 135, 30, 0.2);
   --font-ui: "MAGIMatisse", "MAGICondensed", "Arial Narrow", "Noto Sans SC", sans-serif;
   --font-display: "MAGIMatisse", "Oswald", "Arial Narrow", sans-serif;
-  --font-cn: "MAGISerif", "Source Han Serif SC", "Songti SC", "Noto Serif SC", serif;
-  --font-input: "MAGISerif", "Source Han Serif SC", "Songti SC", "Noto Serif SC", serif;
+  --font-cn: "Source Han Serif SC", "Songti SC", "SimSun", "Noto Serif CJK SC", "Noto Serif SC", serif;
+  --font-input: "Source Han Serif SC", "Songti SC", "SimSun", "Noto Serif CJK SC", "Noto Serif SC", serif;
 }
 
 * { box-sizing: border-box; }
