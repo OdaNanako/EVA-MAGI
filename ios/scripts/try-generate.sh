@@ -17,6 +17,15 @@ try_all() {
     if "$bin" generate --spec "$f" --project-root "$(pwd)" >/tmp/magi-xg.log 2>&1; then
       echo "✅ 可用 [$label]: $(basename "$f")"
       cp "$f" project.yml
+      # XcodeGen 会把工程写进 spec 所在目录，这里搬回项目根
+      if [ -d "$SPECS_DIR/MAGI.xcodeproj" ]; then
+        rm -rf MAGI.xcodeproj
+        mv "$SPECS_DIR/MAGI.xcodeproj" ./
+      fi
+      if [ -f "$SPECS_DIR/Info.plist" ] && [ ! -f Info.plist ]; then
+        mv "$SPECS_DIR/Info.plist" ./
+      fi
+      echo "工程位置: $(pwd)/MAGI.xcodeproj"
       return 0
     fi
     echo "❌ 失败 [$label]: $(basename "$f") :: $(tail -1 /tmp/magi-xg.log)"
