@@ -5,7 +5,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
-SPECS_DIR="${1:-$(pwd)/.spec-variants}"
+SPECS_DIR="${1:-$(pwd)}"
 OLD_XG="/tmp/magi-xcodegen-old/bin/xcodegen"
 
 node scripts/gen-spec-variants.js "$SPECS_DIR" || exit 1
@@ -14,17 +14,11 @@ try_all() {
   local bin="$1"
   local label="$2"
   for f in "$SPECS_DIR"/*.yml; do
-    if "$bin" generate --spec "$f" --project-root "$(pwd)" >/tmp/magi-xg.log 2>&1; then
+    if "$bin" generate --spec "$f" >/tmp/magi-xg.log 2>&1; then
       echo "✅ 可用 [$label]: $(basename "$f")"
       cp "$f" project.yml
-      # XcodeGen 会把工程写进 spec 所在目录，这里搬回项目根
-      if [ -d "$SPECS_DIR/MAGI.xcodeproj" ]; then
-        rm -rf MAGI.xcodeproj
-        mv "$SPECS_DIR/MAGI.xcodeproj" ./
-      fi
-      if [ -f "$SPECS_DIR/Info.plist" ] && [ ! -f Info.plist ]; then
-        mv "$SPECS_DIR/Info.plist" ./
-      fi
+      # 变体与工程同在 ios/ 目录，XcodeGen 直接在此生成 MAGI.xcodeproj
+      rm -f .spec-*.yml
       echo "工程位置: $(pwd)/MAGI.xcodeproj"
       return 0
     fi

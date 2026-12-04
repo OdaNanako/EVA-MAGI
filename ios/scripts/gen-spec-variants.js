@@ -94,6 +94,7 @@ targets:
 
 fs.mkdirSync(outDir, { recursive: true });
 Object.keys(variants).forEach((name) => {
-  fs.writeFileSync(path.join(outDir, `${name}.yml`), variants[name], 'utf8');
+  const file = name.startsWith('v') && /^v\d/.test(name) ? `.spec-${name}.yml` : `${name}.yml`;
+  fs.writeFileSync(path.join(outDir, file), variants[name], 'utf8');
 });
 console.log(`已生成 ${Object.keys(variants).length} 份 spec 变体 → ${outDir}`);
