@@ -1,7 +1,14 @@
-name: Build MAGI unsigned IPA
+name: Build MAGI IPA
 
 # 把 MAGI-System 目录作为仓库根目录推送即可触发。
-# 产物是未签名 IPA，可在本地用你的证书签名后安装。
+# 产物：未签名 IPA（MAGI-unsigned-IPA）。
+# 若同时配置了签名相关的仓库 Secrets，还会额外产出已签名 IPA（MAGI-signed-IPA）。
+#
+# 可选 Secrets（Settings → Secrets and variables → Actions）：
+#   IOS_CERT_P12_BASE64   你的 .p12 证书，base64 编码
+#   IOS_CERT_PASSWORD     .p12 的密码
+#   IOS_PROFILE_BASE64    你的 .mobileprovision 描述文件，base64 编码
+#   IOS_SIGN_IDENTITY     证书名称，例如 Apple Development: Zhang San (ABCDE12345)
 on:
   workflow_dispatch:
   push:
@@ -45,9 +52,45 @@ jobs:
           cp -R build/derived/Build/Products/Release-iphoneos/MAGI.app build/ipa/Payload/
           cd build/ipa && zip -qry ../MAGI-unsigned.ipa Payload
 
-      - name: Upload IPA
+      - name: Upload unsigned IPA
         uses: actions/upload-artifact@v4
         with:
           name: MAGI-unsigned-IPA
           path: ios/build/MAGI-unsigned.ipa
+          if-no-files-found: error
+
+  sign:
+    needs: build
+    if: ${{ secrets.IOS_CERT_P12_BASE64 != '' && secrets.IOS_PROFILE_BASE64 != '' }}
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Decode certificate and profile
+        run: |
+          mkdir -p ios/build
+          echo "${{ secrets.IOS_CERT_P12_BASE64 }}" | base64 --decode > ios/build/cert.p12
+          echo "${{ secrets.IOS_PROFILE_BASE64 }}" | base64 --decode > ios/build/embedded.mobileprovision
+
+      - name: Import certificate into keychain
+        run: |
+          security create-keychain -p actions build.keychain
+          security default-keychain -s build.keychain
+          security unlock-keychain -p actions build.keychain
+          security import ios/build/cert.p12 -k build.keychain -P "${{ secrets.IOS_CERT_PASSWORD }}" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k actions build.keychain
+
+      - name: Build and sign
+        working-directory: ios
+        run: bash build-ipa.sh "${{ secrets.IOS_SIGN_IDENTITY }}" "com.magi.decisionsystem"
+
+      - name: Upload signed IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: MAGI-signed-IPA
+          path: ios/build/MAGI-signed.ipa
           if-no-files-found: error
