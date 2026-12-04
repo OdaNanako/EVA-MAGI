@@ -47,7 +47,7 @@ jobs:
             ios/WebApp/engine.js \
             ios/WebApp/ai-browser.js \
             ios/WebApp/assets/app-icon.png \
-            ios/WebApp/assets/fonts/FOT-MatissePro-EB.otf \
+            ios/WebApp/assets/fonts/FOT-MatissePro-EB.woff2 \
             ios/Assets.xcassets/AppIcon.appiconset/icon-1024.png \
             ios/Assets.xcassets/AppIcon.appiconset/Contents.json \
             ios/Sources/AppDelegate.swift ; do
