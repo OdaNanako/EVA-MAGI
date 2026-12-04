@@ -1,0 +1,15 @@
+name: Probe macOS runner availability
+
+# 最小可用性探针：只跑一行 echo。若此工作流也零秒失败，说明账户拿不到 macOS runner。
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/probe-macos.yml'
+
+jobs:
+  probe:
+    runs-on: macos-14
+    steps:
+      - run: echo "macOS runner is available"
