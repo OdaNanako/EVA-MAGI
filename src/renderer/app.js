@@ -1,6 +1,12 @@
 'use strict';
 
 (function () {
+  // PWA 与 iOS 原生壳里没有可关闭的窗口，隐藏标题栏的窗口按钮
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  var iosShell = /iPad|iPhone|iPod/.test(navigator.userAgent)
+    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (standalone || iosShell) document.body.classList.add('no-window-controls');
+
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
   const bridge = window.magiBridge || null;

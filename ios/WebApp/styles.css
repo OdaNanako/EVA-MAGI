@@ -644,3 +644,94 @@ button { cursor: pointer; }
   .action-row { justify-content: stretch; }
   .action-row .primary-btn { flex: 1 0 100%; }
 }
+
+/* ---------------- 移动设备 / iOS 安全区适配 ---------------- */
+:root {
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+}
+
+/* 禁止 iOS 自动放大文字，避免布局被撑破 */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* 动态视口高度：iOS 地址栏收缩/展开时不再截断底部 */
+.app { height: 100vh; height: 100dvh; }
+
+/* 顶栏：背景延伸到状态栏后方，内容让出刘海与灵动岛 */
+.titlebar {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: var(--sat) max(8px, var(--sar)) 0 max(14px, var(--sal));
+}
+
+/* 侧栏与内容区：左右让出安全区，底部让出 Home 指示条 */
+.sidebar { padding-left: max(12px, var(--sal)); padding-right: max(12px, var(--sar)); }
+.content {
+  padding-left: max(14px, var(--sal));
+  padding-right: max(14px, var(--sar));
+  padding-bottom: calc(14px + var(--sab));
+}
+
+/* 启动页与弹窗同样避让安全区 */
+.boot { padding: var(--sat) var(--sar) var(--sab) var(--sal); }
+.modal-box { max-height: calc(84vh - var(--sat) - var(--sab)); }
+.toast { bottom: calc(28px + var(--sab)); }
+
+/* PWA / iOS 原生壳里没有可关闭的窗口 */
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  .win-btn { display: none; }
+  .titlebar { justify-content: flex-start; }
+}
+body.no-window-controls .win-btn { display: none; }
+body.no-window-controls .titlebar { justify-content: flex-start; }
+
+/* 触屏设备：标题栏不再作为窗口拖拽区，按钮去掉点击高亮 */
+@media (hover: none) and (pointer: coarse) {
+  .titlebar { -webkit-app-region: no-drag; }
+  button { -webkit-tap-highlight-color: transparent; }
+}
+
+/* ---------------- 窄屏排版与可读性 ---------------- */
+@media (max-width: 900px) {
+  .content {
+    padding-left: max(12px, var(--sal));
+    padding-right: max(12px, var(--sar));
+    padding-bottom: calc(12px + var(--sab));
+  }
+}
+@media (max-width: 620px) {
+  body { font-size: 15px; }
+  .titlebar { min-height: 34px; padding-left: max(10px, var(--sal)); }
+  .tb-title { font-size: 17px; letter-spacing: .12em; }
+  .tb-sep { display: none; }
+  .step { font-size: 12px; gap: 5px; }
+  .step b { width: 22px; height: 22px; font-size: 11px; }
+  .terminal-head { padding: 12px; }
+  .system-data { font-size: 11px; }
+  .motion-title { font-size: 19px; }
+  .field-label { font-size: 12px; }
+  .field input, .field textarea, .field select { font-size: 16px; padding: 10px 12px; }
+  .line { font-size: 14px; }
+  .verdict-question { font-size: 11px; }
+  .verdict-question b { font-size: 19px; }
+  .verdict-rationale { font-size: 14px; }
+  .fine-print { font-size: 12px; }
+  .content {
+    padding-left: max(12px, var(--sal));
+    padding-right: max(12px, var(--sar));
+    padding-bottom: calc(12px + var(--sab));
+  }
+  .modal-body { padding-bottom: calc(14px + var(--sab)); }
+}
+
+/* 窄屏导航：保持单行不折行，必要时整条横向滚动 */
+@media (max-width: 620px) {
+  .sidebar { gap: 8px; padding: 6px max(8px, var(--sal)); }
+  .brand-mark { width: 26px; }
+  .brand-name { font-size: 16px; letter-spacing: .12em; }
+  .nav { gap: 2px; }
+  .nav-item { padding: 6px 8px; white-space: nowrap; }
+  .nav-label { font-size: 13px; letter-spacing: 0; }
+}
