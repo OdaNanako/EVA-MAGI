@@ -1,0 +1,64 @@
+name: Preflight check
+
+# 只用 ubuntu runner 做静态校验：不需要 macOS 环境，几秒就能确认工程配置是否正确。
+# macOS 编译由 build-magi-ipa.yml 负责。
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ci-preflight.yml'
+      - 'ios/**'
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: 校验 YAML 配置
+        run: |
+          python3 -c "
+          import yaml
+          for f in ['ios/project.yml', '.github/workflows/build-magi-ipa.yml']:
+              yaml.safe_load(open(f, encoding='utf-8'))
+              print('YAML OK', f)
+          "
+
+      - name: 校验构建脚本语法
+        run: |
+          bash -n ios/build-ipa.sh
+          echo "build-ipa.sh 语法 OK"
+
+      - name: 检查换行符（macOS 上 CRLF 会导致脚本报错）
+        run: |
+          if grep -q $'\r' ios/build-ipa.sh; then
+            echo "build-ipa.sh 含 CRLF 换行，需修正"; exit 1
+          fi
+          echo "LF 换行 OK"
+
+      - name: 检查 WebApp 与图标资源完整性
+        run: |
+          for f in \
+            ios/WebApp/index.html \
+            ios/WebApp/app.js \
+            ios/WebApp/styles.css \
+            ios/WebApp/engine.js \
+            ios/WebApp/ai-browser.js \
+            ios/WebApp/assets/app-icon.png \
+            ios/WebApp/assets/fonts/FOT-MatissePro-EB.otf \
+            ios/Assets.xcassets/AppIcon.appiconset/icon-1024.png \
+            ios/Assets.xcassets/AppIcon.appiconset/Contents.json \
+            ios/Sources/AppDelegate.swift ; do
+            test -f "$f" || { echo "缺少资源: $f"; exit 1; }
+          done
+          echo "资源齐全"
+
+      - name: 校验 WebApp 内部脚本引用
+        run: |
+          cd ios/WebApp
+          for s in engine.js app.js styles.css ai-browser.js; do
+            grep -q "$s" index.html || { echo "index.html 未引用 $s"; exit 1; }
+          done
+          echo "WebApp 引用完整"
