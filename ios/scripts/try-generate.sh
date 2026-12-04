@@ -13,13 +13,17 @@ node scripts/gen-spec-variants.js "$SPECS_DIR" || exit 1
 try_all() {
   local bin="$1"
   local label="$2"
-  for f in "$SPECS_DIR"/*.yml; do
+  for f in "$SPECS_DIR"/*.yml "$SPECS_DIR"/.spec-*.yml; do
     if "$bin" generate --spec "$f" >/tmp/magi-xg.log 2>&1; then
       echo "✅ 可用 [$label]: $(basename "$f")"
       cp "$f" project.yml
       # 变体与工程同在 ios/ 目录，XcodeGen 直接在此生成 MAGI.xcodeproj
       rm -f .spec-*.yml
       echo "工程位置: $(pwd)/MAGI.xcodeproj"
+      echo "--- 工程内资源引用 ---"
+      grep -o -E '(WebApp|Assets\.xcassets|AppIcon)[^"]*' MAGI.xcodeproj/project.pbxproj 2>/dev/null | sort -u | head -8 || true
+      echo "--- 资源阶段条目数 ---"
+      grep -c "PBXResourcesBuildPhase" MAGI.xcodeproj/project.pbxproj 2>/dev/null || echo 0
       return 0
     fi
     echo "❌ 失败 [$label]: $(basename "$f") :: $(tail -1 /tmp/magi-xg.log)"

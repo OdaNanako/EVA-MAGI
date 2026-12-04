@@ -24,10 +24,11 @@ targets:
     platform: iOS
     sources:
       - path: Sources
-    resources:
       - path: WebApp
         type: folder
+        buildPhase: resources
       - path: Assets.xcassets
+        buildPhase: resources
     settings:
       configs:
         Release:
