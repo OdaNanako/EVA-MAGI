@@ -49,3 +49,20 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: 部署后自检（字体与关键资源必须可用）
+        run: |
+          sleep 15
+          BASE="${{ steps.deployment.outputs.page_url }}"
+          echo "检查地址: $BASE"
+          for f in $(curl -s "$BASE/styles.css" | grep -o 'assets/fonts/[A-Za-z0-9._-]*' | sort -u); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$BASE/$f")
+            echo "  $f -> $code"
+            [ "$code" = "200" ] || { echo "字体资源缺失，部署判定为失败"; exit 1; }
+          done
+          for f in index.html manifest.webmanifest icons/icon-512.png assets/app-icon.png; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$BASE/$f")
+            echo "  $f -> $code"
+            [ "$code" = "200" ] || { echo "关键资源缺失"; exit 1; }
+          done
+          echo "部署自检通过"
