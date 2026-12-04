@@ -1,0 +1,74 @@
+name: Build MAGI signed IPA
+
+# 已签名构建：产出可直接安装的签名 IPA。
+#
+# 需在 Settings → Secrets and variables → Actions 中配置：
+#   IOS_CERT_P12_BASE64   .p12 证书，base64 编码
+#   IOS_CERT_PASSWORD     .p12 密码
+#   IOS_PROFILE_BASE64    .mobileprovision 描述文件，base64 编码
+#   IOS_SIGN_IDENTITY     证书名称，如 Apple Development: Zhang San (ABCDE12345)
+#
+# 注意：secrets 上下文不能用于 job 级 if，因此这里改为在步骤里用 env 判断，
+#       未配置签名材料时该步骤安全跳过，不会让工作流整体失败。
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: 'Runner 标签（自建 Mac runner 填 self-hosted）'
+        default: 'macos-latest'
+        required: false
+  push:
+    branches: [main, master]
+    paths:
+      - 'ios/Sources/**'
+      - 'ios/project.yml'
+      - '.github/workflows/build-magi-ipa-signed.yml'
+
+jobs:
+  sign:
+    runs-on: ${{ inputs.runner || 'macos-latest' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: 准备签名材料
+        env:
+          CERT_P12: ${{ secrets.IOS_CERT_P12_BASE64 }}
+          CERT_PASSWORD: ${{ secrets.IOS_CERT_PASSWORD }}
+          PROFILE: ${{ secrets.IOS_PROFILE_BASE64 }}
+          IDENTITY: ${{ secrets.IOS_SIGN_IDENTITY }}
+        run: |
+          if [ -z "$CERT_P12" ] || [ -z "$PROFILE" ] || [ -z "$IDENTITY" ]; then
+            echo "::notice::未配置签名 Secrets，本次跳过签名构建"
+            exit 0
+          fi
+          mkdir -p ios/build
+          echo "$CERT_P12" | base64 --decode > ios/build/cert.p12
+          echo "$PROFILE" | base64 --decode > ios/build/embedded.mobileprovision
+          security create-keychain -p actions build.keychain
+          security default-keychain -s build.keychain
+          security unlock-keychain -p actions build.keychain
+          security import ios/build/cert.p12 -k build.keychain -P "$CERT_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k actions build.keychain
+          echo "签名材料就绪"
+
+      - name: 构建并签名
+        working-directory: ios
+        env:
+          IDENTITY: ${{ secrets.IOS_SIGN_IDENTITY }}
+        run: |
+          if [ -z "$IDENTITY" ]; then
+            echo "未提供签名身份，跳过"
+            exit 0
+          fi
+          bash build-ipa.sh "$IDENTITY" "com.magi.decisionsystem"
+
+      - name: Upload signed IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: MAGI-signed-IPA
+          path: ios/build/MAGI-signed.ipa
+          if-no-files-found: ignore
