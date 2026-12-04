@@ -73,6 +73,18 @@ targets:
         UILaunchScreen: {}
 `,
 
+  // 无 info 段：用 Xcode 13+ 的 INFOPLIST_KEY_* 自动生成 Info.plist
+  'v7-infoplist-keys': base
+    .replace(/    info:\n(?:      path: Info\.plist\n)?      properties:\n(?:        .*\n|          .*\n)+/, '')
+    .replace('  ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon\n',
+      '  ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon\n'
+      + '  GENERATE_INFOPLIST_FILE: YES\n'
+      + '  INFOPLIST_KEY_CFBundleDisplayName: MAGI\n'
+      + '  INFOPLIST_KEY_LSRequiresIPhoneOS: YES\n'
+      + '  INFOPLIST_KEY_UILaunchScreen_Generation: YES\n'
+      + '  INFOPLIST_KEY_UIViewControllerBasedStatusBarAppearance: NO\n'
+      + '  INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"\n'),
+
   // 顶层 settings 用 config 形式（configs: Debug/Release）
   'v6-config-settings': base.replace(
     /^settings:\n(?:  .*\n)+/m,

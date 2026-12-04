@@ -33,7 +33,9 @@ targets:
         Release:
           SWIFT_OPTIMIZATION_LEVEL: "-O"
           ONLY_ACTIVE_ARCH: NO
+    # XcodeGen 2.49 起 Info 解码必须提供 path，properties 会写入该 plist。
     info:
+      path: Info.plist
       properties:
         CFBundleDisplayName: MAGI
         CFBundleIdentifier: com.magi.decisionsystem
