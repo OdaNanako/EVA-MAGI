@@ -6,3 +6,4 @@ ios/build/
 ios/*.xcodeproj/
 MAGI-iOS-source.zip
 MAGI-IPA-build-only.zip
+ios/.spec-variants/

@@ -5,7 +5,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
-SPECS_DIR="${1:-/tmp/magi-specs}"
+SPECS_DIR="${1:-$(pwd)/.spec-variants}"
 OLD_XG="/tmp/magi-xcodegen-old/bin/xcodegen"
 
 node scripts/gen-spec-variants.js "$SPECS_DIR" || exit 1
@@ -14,7 +14,7 @@ try_all() {
   local bin="$1"
   local label="$2"
   for f in "$SPECS_DIR"/*.yml; do
-    if "$bin" generate --spec "$f" >/tmp/magi-xg.log 2>&1; then
+    if "$bin" generate --spec "$f" --project-root "$(pwd)" >/tmp/magi-xg.log 2>&1; then
       echo "✅ 可用 [$label]: $(basename "$f")"
       cp "$f" project.yml
       return 0
