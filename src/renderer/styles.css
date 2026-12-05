@@ -283,7 +283,7 @@ button { cursor: pointer; }
 .network-caption { margin-top: 8px; color: var(--green); font-size: 10px; letter-spacing: .22em; text-align: center; }
 
 /* MAGI 网絡圖 */
-.magi-network { color: var(--green); fill: var(--green); stroke: var(--green); filter: url(#green-glow); shape-rendering: geometricPrecision; }
+.magi-network { color: var(--green); fill: var(--green); stroke: var(--green); shape-rendering: geometricPrecision; }
 .magi-outline, .magi-core, .vote-box, .magi-connector, .magi-connector--lower { fill: none; stroke: currentcolor; stroke-linecap: butt; stroke-linejoin: miter; }
 .magi-outline, .magi-core, .vote-box { stroke-width: 3px; }
 .magi-core { fill: rgba(114,255,197,.05); }
@@ -291,12 +291,14 @@ button { cursor: pointer; }
 .magi-label { fill: var(--green); stroke: none; font-family: "Times New Roman", serif; font-size: 42px; font-weight: 700; text-anchor: middle; }
 .vote-text { fill: currentcolor; stroke: none; font-family: var(--font-display); font-size: 34px; font-weight: 700; text-anchor: middle; }
 .vote-box.is-pending, .vote-text.is-pending { opacity: .42; }
-.vote-box.is-approve { stroke: var(--green); }
-.vote-text.is-approve { fill: var(--green); }
-.vote-box.is-reject { stroke: var(--red); filter: url(#red-glow); }
-.vote-text.is-reject { fill: var(--red); }
-.vote-box.is-conditional { stroke: var(--amber); filter: url(#amber-glow); }
-.vote-text.is-conditional { fill: var(--amber); }
+/* 席位外框、席位名与中间投票框一起随姿态变色 */
+.magi-outline, .agent-name, .magi-label, .magi-core, .magi-connector { filter: url(#green-glow); }
+.magi-outline.is-approve, .vote-box.is-approve { stroke: var(--green); filter: url(#green-glow); }
+.agent-name.is-approve, .vote-text.is-approve { fill: var(--green); filter: url(#green-glow); }
+.magi-outline.is-reject, .vote-box.is-reject { stroke: var(--red); filter: url(#red-glow); }
+.agent-name.is-reject, .vote-text.is-reject { fill: var(--red); filter: url(#red-glow); }
+.magi-outline.is-conditional, .vote-box.is-conditional { stroke: var(--amber); filter: url(#amber-glow); }
+.agent-name.is-conditional, .vote-text.is-conditional { fill: var(--amber); filter: url(#amber-glow); }
 .magi-network.is-scanning .magi-core, .magi-network.is-scanning .magi-label { animation: core-pulse .74s steps(3, end) infinite; }
 @keyframes core-pulse { 0%,100% { opacity: .55; } 50% { opacity: 1; } }
 

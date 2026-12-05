@@ -233,10 +233,12 @@
     if (!group) return;
     const box = $('.vote-box', group);
     const text = $('.vote-text', group);
-    [box, text].forEach((el) => el.classList.remove('is-pending', 'is-approve', 'is-reject', 'is-conditional'));
+    // 外层席位框与席位名同步染色，不只是中间的投票框
+    const seatParts = $$(`#magiNetwork [data-seat-group="${id}"]`);
+    const all = [box, text].concat(seatParts);
+    all.forEach((el) => el.classList.remove('is-pending', 'is-approve', 'is-reject', 'is-conditional'));
     const cls = stance === 'APPROVE' ? 'is-approve' : (stance === 'OPPOSE' ? 'is-reject' : 'is-conditional');
-    box.classList.add(cls);
-    text.classList.add(cls);
+    all.forEach((el) => el.classList.add(cls));
     text.textContent = label;
   }
 
