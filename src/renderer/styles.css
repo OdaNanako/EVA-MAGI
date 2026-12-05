@@ -735,3 +735,30 @@ body.no-window-controls .titlebar { justify-content: flex-start; }
   .nav-item { padding: 6px 8px; white-space: nowrap; }
   .nav-label { font-size: 13px; letter-spacing: 0; }
 }
+
+/* ---------------- 思考中：人格在三态间闪动 ---------------- */
+/* 否決=紅 / 承認=綠 / 保留=黃；网络投票框沿用既有 is-* 配色 */
+.seat b.stance-APPROVE,
+.seat b.stance-OPPOSE,
+.seat b.stance-CONDITIONAL,
+.readout-stance.stance-APPROVE,
+.readout-stance.stance-OPPOSE,
+.readout-stance.stance-CONDITIONAL {
+  font-weight: 600;
+  text-shadow: 0 0 10px currentColor;
+}
+
+/* 人格卡边框跟随当前姿态发光 */
+.advisor-card.thinking[data-stance="APPROVE"] { border-color: var(--green); box-shadow: 0 0 16px rgba(114,255,197,.20) inset, 0 0 10px rgba(114,255,197,.12); }
+.advisor-card.thinking[data-stance="OPPOSE"] { border-color: var(--red); box-shadow: 0 0 16px rgba(255,44,37,.22) inset, 0 0 10px rgba(255,44,37,.14); }
+.advisor-card.thinking[data-stance="CONDITIONAL"] { border-color: var(--amber); box-shadow: 0 0 16px rgba(242,206,82,.20) inset, 0 0 10px rgba(242,206,82,.12); }
+
+/* 网络图在思考时整体轻微呼吸，强调"正在判定" */
+.magi-network.is-thinking .vote-box,
+.magi-network.is-thinking .vote-text { animation: vote-waver .5s steps(2, end) infinite; }
+@keyframes vote-waver { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .magi-network.is-thinking .vote-box,
+  .magi-network.is-thinking .vote-text { animation: none; }
+}

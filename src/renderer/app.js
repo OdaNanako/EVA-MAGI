@@ -46,6 +46,13 @@
   };
   let currentResult = null;
   let runToken = 0;
+  // 思考阶段：每位人格独立在「否決 / 承認 / 保留」之间循环闪动
+  const THINK_STANCES = [
+    { key: 'OPPOSE', label: '否決' },
+    { key: 'APPROVE', label: '承認' },
+    { key: 'CONDITIONAL', label: '保留' }
+  ];
+  let thinkTimers = {};
   let skipRequested = false;
   let audioCtx = null;
 
@@ -209,13 +216,13 @@
     if (side) {
       side.classList.toggle('active', mode === 'active');
       const b = $('b', side);
-      if (b) b.textContent = text || mode.toUpperCase();
+      if (b && !thinkTimers[id]) b.textContent = text || mode.toUpperCase();
     }
     const card = $(`.advisor-card[data-seat="${id}"]`);
     if (card) {
       card.classList.toggle('live', mode === 'active');
       if (score != null) $('.readout-score', card).textContent = String(score);
-      $('.readout-stance', card).textContent = text || 'WAITING';
+      if (!thinkTimers[id]) $('.readout-stance', card).textContent = text || 'WAITING';
     }
     const wave = waveState[id];
     if (wave) wave.target = mode === 'active' ? 1 : (mode === 'done' ? 0.3 : 0.08);
@@ -231,6 +238,45 @@
     box.classList.add(cls);
     text.classList.add(cls);
     text.textContent = label;
+  }
+
+  /** 把某席位三处显示（网络投票框 / 侧栏席位 / 人格卡）同步成同一临时姿态 */
+  function applyThinkingStance(id, stance) {
+    setNetworkVote(id, stance.key, stance.label);
+    const sideB = $(`.seat[data-seat="${id}"] b`);
+    if (sideB) { sideB.textContent = stance.label; sideB.className = `stance-${stance.key}`; }
+    const card = $(`.advisor-card[data-seat="${id}"]`);
+    if (card) {
+      card.classList.add('thinking');
+      card.dataset.stance = stance.key;
+      const readout = $('.readout-stance', card);
+      if (readout) { readout.textContent = stance.label; readout.className = `readout-stance stance-${stance.key}`; }
+    }
+  }
+
+  function startThinkingAnimation() {
+    stopThinkingAnimation();
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    E.ADVISORS.forEach((advisor, i) => {
+      let phase = i % THINK_STANCES.length;
+      applyThinkingStance(advisor.id, THINK_STANCES[phase]);
+      // 三席错相、不同步频，避免像同一个开关在统一翻转
+      thinkTimers[advisor.id] = setInterval(() => {
+        phase = (phase + 1) % THINK_STANCES.length;
+        applyThinkingStance(advisor.id, THINK_STANCES[phase]);
+      }, 360 + i * 75);
+    });
+    $('#magiNetwork .magi-network').classList.add('is-thinking');
+  }
+
+  function stopThinkingAnimation() {
+    Object.keys(thinkTimers).forEach((id) => clearInterval(thinkTimers[id]));
+    thinkTimers = {};
+    $('#magiNetwork .magi-network').classList.remove('is-thinking');
+    $$('.advisor-card.thinking').forEach((card) => {
+      card.classList.remove('thinking');
+      delete card.dataset.stance;
+    });
   }
 
   function resetTribunal() {
@@ -292,6 +338,7 @@
     setStep('deliberation');
     setView('council');
     resetTribunal();
+    startThinkingAnimation();
 
     const useAI = settings.api.mode === 'ai';
     let result;
@@ -343,10 +390,16 @@
     if (token !== runToken) return;
     await beat(360);
     if (token !== runToken) return;
+    stopThinkingAnimation();
     result.advisors.forEach((a) => {
       const stance = a.vote.stance;
+      const label = { APPROVE: '承認', CONDITIONAL: '保留', OPPOSE: '否決' }[stance];
       setSeat(a.id, 'done', a.vote.stanceLabel, a.vote.score);
-      setNetworkVote(a.id, stance, { APPROVE: '承認', CONDITIONAL: '保留', OPPOSE: '否決' }[stance]);
+      setNetworkVote(a.id, stance, label);
+      const sideB = $(`.seat[data-seat="${a.id}"] b`);
+      if (sideB) { sideB.textContent = label; sideB.className = `stance-${stance}`; }
+      const readout = $(`.advisor-card[data-seat="${a.id}"] .readout-stance`);
+      if (readout) { readout.textContent = label; readout.className = `readout-stance stance-${stance}`; }
     });
     $('#magiNetwork .magi-network').classList.remove('is-scanning');
     $('#networkReadout').textContent = `DIRECT LINK / ${result.verdict.code}`;
@@ -362,6 +415,7 @@
 
   function failRun(err) {
     runToken += 1;
+    stopThinkingAnimation();
     E.ADVISORS.forEach((a) => setSeat(a.id, 'idle', 'STANDBY', '--'));
     $('#magiNetwork .magi-network').classList.remove('is-scanning');
     setStep('input');
@@ -811,6 +865,7 @@
     $('#backToInput').addEventListener('click', () => {
       runToken += 1;
       skipRequested = true;
+      stopThinkingAnimation();
       E.ADVISORS.forEach((a) => setSeat(a.id, 'idle', 'STANDBY', '--'));
       $('#magiNetwork .magi-network').classList.remove('is-scanning');
       setStep('input');
