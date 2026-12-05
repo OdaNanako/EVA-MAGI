@@ -764,3 +764,11 @@ body.no-window-controls .titlebar { justify-content: flex-start; }
   .magi-network.is-thinking .vote-box,
   .magi-network.is-thinking .vote-text { animation: none; }
 }
+
+/* 中央 MAGI 核心：随裁决姿态换色 */
+.magi-core.is-approve { stroke: var(--green); fill: rgba(114,255,197,.05); filter: url(#green-glow); }
+.magi-label.is-approve { fill: var(--green); }
+.magi-core.is-reject { stroke: var(--red); fill: rgba(255,44,37,.06); filter: url(#red-glow); }
+.magi-label.is-reject { fill: var(--red); }
+.magi-core.is-conditional { stroke: var(--amber); fill: rgba(242,206,82,.05); filter: url(#amber-glow); }
+.magi-label.is-conditional { fill: var(--amber); }

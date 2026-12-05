@@ -256,6 +256,17 @@
     }
   }
 
+  /** 中央 MAGI 核心的配色：思考时在三态间循环，终局时取裁决姿态 */
+  function setCoreStance(key) {
+    const cls = key === 'APPROVE' ? 'is-approve' : (key === 'OPPOSE' ? 'is-reject' : 'is-conditional');
+    ['#magiNetwork .magi-core', '#magiNetwork .magi-label'].forEach((sel) => {
+      const el = $(sel);
+      if (!el) return;
+      el.classList.remove('is-approve', 'is-reject', 'is-conditional');
+      el.classList.add(cls);
+    });
+  }
+
   function startThinkingAnimation() {
     stopThinkingAnimation();
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -268,6 +279,12 @@
         applyThinkingStance(advisor.id, THINK_STANCES[phase]);
       }, 360 + i * 75);
     });
+    let corePhase = 0;
+    setCoreStance(THINK_STANCES[corePhase].key);
+    thinkTimers.__core = setInterval(() => {
+      corePhase = (corePhase + 1) % THINK_STANCES.length;
+      setCoreStance(THINK_STANCES[corePhase].key);
+    }, 510);
     $('#magiNetwork .magi-network').classList.add('is-thinking');
   }
 
@@ -393,6 +410,7 @@
     await beat(360);
     if (token !== runToken) return;
     stopThinkingAnimation();
+    setCoreStance({ EXECUTE: 'APPROVE', CONDITIONAL: 'CONDITIONAL', DEBATE: 'CONDITIONAL', SUSPEND: 'OPPOSE' }[result.verdict.code] || 'CONDITIONAL');
     result.advisors.forEach((a) => {
       const stance = a.vote.stance;
       const label = { APPROVE: '承認', CONDITIONAL: '保留', OPPOSE: '否決' }[stance];
